@@ -28,6 +28,32 @@ class LinearRegression:
 
         return predictions
 
+    #Calculate mean squared error
+    #计算均方误差
+    def loss(
+        self,
+        y: np.ndarray,
+        predictions: np.ndarray
+    ) -> float:
+
+        y = np.asarray(y, dtype=float)
+        predictions = np.asarray(predictions, dtype=float)
+
+        if y.ndim != 1 or predictions.ndim != 1:
+            raise ValueError("Inputs must be one dimensional.")
+
+        if y.shape != predictions.shape or y.size == 0:
+            raise ValueError("Invalid input shape.")
+
+        if not np.all(np.isfinite(y)) or not np.all(np.isfinite(predictions)):
+            raise ValueError("Inputs must contain finite values.")
+
+        errors = predictions - y
+        squared_errors = errors ** 2
+        loss = np.mean(squared_errors)
+
+        return float(loss)
+
 if __name__ == "__main__":
 
     #Create input data
@@ -58,6 +84,13 @@ if __name__ == "__main__":
         [9.0, 19.0, 29.0]
     )
 
+    #Test mean suquared error
+    #测试均方误差
+    y = np.array([10.0, 20.0, 30.0])
+    test_predictions = np.array([9.0, 18.0, 33.0])
+    loss = model.loss(y, test_predictions)
+    np.testing.assert_allclose(loss, 14.0 / 3.0)
+
     #Display results
     #输出结果
     print("Features:", model.n_features)
@@ -66,3 +99,4 @@ if __name__ == "__main__":
     print("Learning rate:", model.learning_rate)
     print("Epochs", model.epochs)
     print("Predictions:", predictions)
+    print("MSE Loss:", loss)
