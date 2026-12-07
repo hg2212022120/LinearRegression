@@ -159,3 +159,37 @@ class LinearRegression:
             raise ValueError("Gradient calculation produced non-finite values.")
 
         return dw, float(db)
+
+    #Update model parameters using gradient descent
+    #使用梯度下降更新模型参数
+    def gradient_descent(
+        self,
+        dw: np.ndarray,
+        db: float
+    ) -> None:
+
+        #Validate gradient values
+        #验证梯度数值
+        dw = np.asarray(dw, dtype=float)
+
+        if dw.shape != self.weights.shape:
+            raise ValueError("Invalid weight gradient shape.")
+
+        if not np.all(np.isfinite(de)) or not np.isfinite(db):
+            raise ValueError("Gradients must contain only finite values.")
+
+        #Calculate updated model parameters
+        #计算更新后的模型参数
+        with np.errstate(over="ignore", invalid="ignore"):
+            new_weight = self.weights - self.learning_rate * dw
+            new_bias = self.bias - self.learning_rate * db
+
+        #Validate updated parameters
+        #验证更新后的模型参数
+        if not np.all(np.isfinite(new_weights)) or not np.isfinite(new_bias):
+            raise ValueError("Gradient descent produced ono-finite parameters.")
+
+        #Update model parameters
+        #更新模型参数
+        self.weights = new_weights
+        self.bias = float(new_bias)
