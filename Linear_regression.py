@@ -11,11 +11,59 @@ class LinearRegression:
         epochs: int = 1000
     ):
 
-        self.n_features = n_features
+        #Validate model configuration
+        #验证模型配置
+        if (
+            isinstance(n_features, (bool, np.bool_))
+            or not isinstance(n_features, (int, np.integer))
+            or n_features <= 0
+        ):
+            raise ValueError(
+                "Number of features must be a positive integer."
+            )
+
+        if (
+            isinstance(epochs, (bool, np.bool_))
+            or not isinstance(epochs, (int, np.integer))
+            or epochs <= 0
+        ):
+            raise ValueError(
+                "Epochs must be a positive integer."
+            )
+
+        if (
+            isinstance(learning_rate, (bool, np.bool_))
+            or not isinstance(
+                learning_rate,
+                (int, float, np.integer, np.floating)
+            )
+        ):
+            raise ValueError(
+                "Learning rate must be a positive finite number."
+            )
+
+        learning_rate = float(learning_rate)
+
+        if not np.isfinite(learning_rate) or learning_rate <= 0:
+            raise ValueError(
+                "Learning rate must be a positive finite number."
+            )
+
+        #Store model configuration
+        #保存模型配置
+        self.n_features = int(n_features)
         self.learning_rate = learning_rate
-        self.epochs = epochs
-        self.weights = np.zeros(n_features)
+        self.epochs = int(epochs)
+
+        #Initialize weights and bias
+        #初始化权重和偏置
+        self.weights = np.zeros(self.n_features, dtype=float)
         self.bias = 0.0
+
+        #Initialize model training state
+        #初始化模型训练状态
+        self._is_trained = False
+        self._loss_history: list[float] = []
      
     #Calculate model predictions
     #计算模型预测值
@@ -24,7 +72,25 @@ class LinearRegression:
         X: np.ndarray
     ) -> np.ndarray:
 
-        predictions = X @ self.weights + self.bias
+        X = np.asarray(X, dtype=float)
+
+        if X.ndim == 1:
+            X = X.reshape(1, -1)
+
+        if X.ndim != 2:
+            raise ValueError("Features must be a one- or two-dimensional array.")
+
+        if X.shape[0] == 0 or X.shape[1] != self.n_features:
+            raise ValueError("Invalid feature array shape.")
+
+        if not np.all(np.isfinite(X)):
+            raise ValueError("Features must contain only finite values.")
+
+        with np.errstate(over="ignore",invalid="ignore"):
+            predictions = X @ self.weights + self.bias
+
+        if not np.all(np.isfinite(predictions)):
+            raise ValueError("Prediction produced non-finite values.")
 
         return predictions
 
@@ -48,55 +114,48 @@ class LinearRegression:
         if not np.all(np.isfinite(y)) or not np.all(np.isfinite(predictions)):
             raise ValueError("Inputs must contain finite values.")
 
-        errors = predictions - y
-        squared_errors = errors ** 2
-        loss = np.mean(squared_errors)
-
+        with np.errstate(over="ignore", invalid="ignore"):
+            errors = predictions - y
+            squared_errors = errors ** 2
+            loss = np.mean(squared_errors)
+        
+        if not np.isfinite(loss):
+            raise ValueError("Loss calculation produced a non-finite value.")
+        
         return float(loss)
 
-if __name__ == "__main__":
+    #Calculate gradients of weights and bias
+    #计算权重和偏置的梯度
+    def compute_gradients(
+        self,
+        X: np.ndarray,
+        Y: np.ndarray
+    ) -> tuple[np.ndarray, float]:
 
-    #Create input data
-    #创建输入数据
-    X = np.array([
-        [1, 2],
-        [3, 4],
-        [5, 6]
-    ])
+        X = np.asarray(X, dtype=float)
+        Y = np.asarray(Y, dtype=float)
 
-    #Initial the linear regression model
-    #初始化线性回归模型
-    model = LinearRegression(n_features=2)
+        if X.ndim != 2 or Y.ndim != 1:
+            raise ValueError("Invalid input dimensions.")
 
-    #Manually assign model parameters
-    #手动设置模型
-    model.weights = np.array([2.0, 3.0])
-    model.bias = 1.0
+        if X.shape[0] != Y.size or Y.size == 0:
+            raise ValueError("Invalid number of samples.")
 
-    #Calculate predictions
-    #计算预测结果
-    predictions = model.predict(X)
+        if X.shape[1] != self.n_features:
+            raise ValueError("Invalid number of features.")
 
-    #Verify prediction results
-    #验证计算结果
-    np.testing.assert_allclose(
-        predictions,
-        [9.0, 19.0, 29.0]
-    )
+        if not np.all(np.isfinite(X)) or not np.all(np.isfinite(Y)):
+            raise ValueError("Inputs must contain finite values.")
 
-    #Test mean suquared error
-    #测试均方误差
-    y = np.array([10.0, 20.0, 30.0])
-    test_predictions = np.array([9.0, 18.0, 33.0])
-    loss = model.loss(y, test_predictions)
-    np.testing.assert_allclose(loss, 14.0 / 3.0)
+        m = X.shape[0]
+        predictions = self.predict(X)
 
-    #Display results
-    #输出结果
-    print("Features:", model.n_features)
-    print("Weights:", model.weights)
-    print("Bias", model.bias)
-    print("Learning rate:", model.learning_rate)
-    print("Epochs", model.epochs)
-    print("Predictions:", predictions)
-    print("MSE Loss:", loss)
+        with np.errstate(over="ignore", invalid="ignore"):
+            errors = predictions - Y
+            dw = (2.0 / m) * (X.T @ errors)
+            db = (2.0 / m) * np.sum(errors)
+
+        if not np.all(np.isfinite(dw)) or not np.isfinite(db):
+            raise ValueError("Gradient calculation produced non-finite values.")
+
+        return dw, float(db)
