@@ -401,3 +401,48 @@ class LinearRegression:
         #保存训练历史以及模型状态
         self._loss_history = loss_history
         self._is_trained = True
+
+    #Evaluate model performance
+    #评价模型性能
+    def evaluate(
+        self,
+        X: np.ndarray,
+        Y: np.ndarray
+    ) -> dict[str, float | None]:
+
+        #Check model training status
+        #检查模型训练状态
+        if not self._is_trained:
+            raise ValueError("The model has not been trained.")
+
+        #Calculate predictions and mean squared error
+        #计算预测值以及均方误差
+        Y = np.asarray(Y, dtype=float)
+        predictions = self.predict(X)
+        mse = self.loss(Y, predictions)
+
+        #Calculate root mean squared error and mean absolute error
+        #计算均方根误差和平均绝对误差
+        rmse = float(np.sqrt(mse))
+        mae = float(np.mean(np.abs(predictions - Y)))
+
+        #Calculate the coefficient of determination
+        #计算决定系数
+        r2 = None
+
+        if Y.size > 1 and not np.all(Y == Y[0]):
+
+            with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+                target_variance = np.mean((Y - np.mean(Y)) ** 2)
+
+                if not np.isfinite(target_variance) or target_variance <= 0:
+                    raise ValueError("Unable to calculate target variance.")
+
+                r2 = float(1.0 - mse / target_variance)
+
+            if not np.isfinite(r2):
+                raise ValueError("R-squared calculation produced a non-finite value.")
+
+        #Return model evaluation metrics
+        #返回模型评价指标
+        return {"mse": mse, "rmse": rmse, "mae": mae, "r2": r2}
