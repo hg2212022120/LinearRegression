@@ -193,3 +193,52 @@ class LinearRegression:
         #更新模型参数
         self.weights = new_weights
         self.bias = float(new_bias)
+
+    #Standardize input features
+    #标准化输入特征
+    def standardize(
+        self,
+        X: np.ndarray
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+
+        #Validate input features
+        #验证输入特征
+        X = np.asarray(X, dtype=float)
+
+        if X.ndim != 2:
+            raise ValueError("Features must be a two-dimensional array.")
+
+        if X.shape[0] == 0:
+            raise ValueError("Training data must not be empty.")
+
+        if X.shape[1] != self.n_features:
+            raise ValueError("Invalid number of features.")
+
+        if not np.all(np.isfinite(X)):
+            raise ValueError("Features must contain only finite values.")
+
+        #Calculate feature means and standard deviations
+        #计算特征平均值和标准差
+        with np.errstate(over="ignore", invalid="ignore"):
+            means = np.mean(X, axis=0)
+            scales = np.std(X, axis=0)
+
+        if not np.all(np.isfinite(means)):
+            raise ValueError("Feature means contain non-finite values.")
+
+        if not np.all(np.isfinite(scales)):
+            raise ValueError("Feature scales contain non-finite values.")
+
+        #Prevent division by zero
+        #防止除以零
+        scales = np.where(scales == 0, 1.0, scales)
+
+        #Standardize feature values
+        #标准化特征数值
+        with np.errstate(over="ignore", invalid="ignore"):
+            X_scaled = (X - means) / scales
+
+        if not np.all(np.isfinite(X_scaled)):
+            raise ValueError("Standardization produced non-finite values.")
+
+        return X_scaled, means, scales
