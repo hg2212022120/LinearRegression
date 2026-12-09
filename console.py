@@ -2,8 +2,8 @@ import numpy as np
 
 from interface import LinearRegressionInterface
 
-#Input model configuration
-#输入模型配置
+# Input model configuration
+# 输入模型配置
 def input_configuration() -> LinearRegressionInterface:
 
     while True:
@@ -32,16 +32,16 @@ def input_configuration() -> LinearRegressionInterface:
             print("Please enter valid model configuration.")
 
 
-#Input training data
-#输入训练数据
+# Input training data
+# 输入训练数据
 def input_data(
     model: LinearRegressionInterface
 ) -> tuple[np.ndarray, np.ndarray]:
 
     print("\n--- Training Data ---")
 
-    #Input the number of training samples
-    #输入训练样本数量
+    # Input the number of training samples
+    # 输入训练样本数量
     while True:
 
         try:
@@ -57,8 +57,8 @@ def input_data(
         except ValueError as error:
             print(f"Error: {error}")
 
-    #Initialize training data containers
-    #初始化训练数据容器
+    # Initialize training data containers
+    # 初始化训练数据容器
     X = []
     Y = []
 
@@ -69,8 +69,8 @@ def input_data(
 
     print("Separate values with spaces or commas.")
 
-    #Input each training sample
-    #输入每个训练样本
+    # Input each training sample
+    # 输入每个训练样本
     for i in range(n_samples):
 
         while True:
@@ -103,24 +103,24 @@ def input_data(
             except ValueError as error:
                 print(f"Error: {error}")
 
-    #Convert training data to NumPy arrays
-    #将训练数据转换为NumPy数组
+    # Convert training data to NumPy arrays
+    # 将训练数据转换为NumPy数组
     return (
         np.asarray(X, dtype=float),
         np.asarray(Y, dtype=float)
     )
 
 
-#Display model training progress
-#显示模型训练进度
+# Display model training progress
+# 显示模型训练进度
 def display_progress(
     epoch: int,
     total_epochs: int,
     current_loss: float
 ) -> None:
 
-    #Calculate the progress display interval
-    #计算进度显示间隔
+    # Calculate the progress display interval
+    # 计算进度显示间隔
     interval = max(1, (total_epochs + 9) // 10)
 
     if (
@@ -137,22 +137,22 @@ def display_progress(
         )
 
 
-#Display model training results
-#显示模型训练结果
+# Display model training results
+# 显示模型训练结果
 def display_results(
     model: LinearRegressionInterface,
     X: np.ndarray,
     Y: np.ndarray
 ) -> None:
 
-    #Retrieve model parameters and evaluation metrics
-    #获取模型参数及评价指标
+    # Retrieve model parameters and evaluation metrics
+    # 获取模型参数及评价指标
     weights, bias = model.get_parameters()
     metrics = model.evaluate(X, Y)
     loss_history = model.get_loss_history()
 
-    #Display model configuration
-    #显示模型配置
+    # Display model configuration
+    # 显示模型配置
     print("\n--- Model Information ---")
 
     print(f"Number of features: {model.n_features}")
@@ -160,8 +160,8 @@ def display_results(
     print(f"Learning rate: {model.learning_rate:.8g}")
     print(f"Epochs: {model.epochs}")
 
-    #Display trained model parameters
-    #显示训练后的模型参数
+    # Display trained model parameters
+    # 显示训练后的模型参数
     print("\n--- Model Parameters ---")
 
     for i, weight in enumerate(weights, start=1):
@@ -170,14 +170,14 @@ def display_results(
 
     print(f"Bias: {bias:.8g}")
 
-    #Display the regression equation
-    #显示回归方程
+    # Display the regression equation
+    # 显示回归方程
     print("\n--- Regression Equation ---")
 
     print(model.get_equation())
 
-    #Display model evaluation metrics
-    #显示模型评价指标
+    # Display model evaluation metrics
+    # 显示模型评价指标
     print("\n--- Training Set Evaluation ---")
 
     print(f"MSE:  {metrics['mse']:.8g}")
@@ -189,8 +189,8 @@ def display_results(
     else:
         print(f"R-squared: {metrics['r2']:.8g}")
 
-    #Display training loss information
-    #显示训练损失信息
+    # Display training loss information
+    # 显示训练损失信息
     if loss_history:
 
         print("\n--- Training Loss ---")
@@ -199,14 +199,14 @@ def display_results(
         print(f"Final Epoch Loss: {loss_history[-1]:.8g}")
 
 
-#Perform interactive predictions
-#执行交互式预测
+# Perform interactive predictions
+# 执行交互式预测
 def prediction_loop(
     model: LinearRegressionInterface
 ) -> None:
 
-    #Check model training status
-    #检查模型训练状态
+    # Check model training status
+    # 检查模型训练状态
     if not model.is_trained():
         print("Error: The model has not been trained.")
         return
@@ -220,8 +220,8 @@ def prediction_loop(
     print("Separate values with spaces or commas.")
     print("Press Enter without input to return to the main menu.")
 
-    #Continuously accept prediction input
-    #连续接收预测输入
+    # Continuously accept prediction input
+    # 连续接收预测输入
     while True:
 
         raw_input = input("\nInput features: ").strip()
@@ -253,18 +253,18 @@ def prediction_loop(
             print(f"Error: {error}")
 
 
-#Run the main console interface
-#运行主控制台界面
+# Run the main console interface
+# 运行主控制台界面
 def main() -> None:
 
-    #Initialize model and training data
-    #初始化模型及训练数据
+    # Initialize model and training data
+    # 初始化模型及训练数据
     model = None
     X_train = None
     Y_train = None
 
-    #Display the main menu
-    #显示主菜单
+    # Display the main menu
+    # 显示主菜单
     while True:
 
         print("\n" + "=" * 48)
@@ -294,8 +294,8 @@ def main() -> None:
 
         try:
 
-            #Train a new model
-            #训练新模型
+            # Train a new model
+            # 训练新模型
             if choice == "1":
 
                 new_model = input_configuration()
@@ -311,8 +311,8 @@ def main() -> None:
                     progress_callback=display_progress
                 )
 
-                #Save the successfully trained model
-                #保存成功训练的模型
+                # Save the successfully trained model
+                # 保存成功训练的模型
                 model = new_model
                 X_train = new_X
                 Y_train = new_Y
@@ -325,8 +325,8 @@ def main() -> None:
                     Y_train
                 )
 
-            #Perform model prediction
-            #执行模型预测
+            # Perform model prediction
+            # 执行模型预测
             elif choice == "2":
 
                 if model is None or not model.is_trained():
@@ -334,8 +334,8 @@ def main() -> None:
                 else:
                     prediction_loop(model)
 
-            #Display model information
-            #显示模型信息
+            # Display model information
+            # 显示模型信息
             elif choice == "3":
 
                 if model is None or not model.is_trained():
@@ -347,8 +347,8 @@ def main() -> None:
                         Y_train
                     )
 
-            #Reset the current model
-            #重置当前模型
+            # Reset the current model
+            # 重置当前模型
             elif choice == "4":
 
                 if model is None:
@@ -370,15 +370,15 @@ def main() -> None:
                     else:
                         print("Reset cancelled.")
 
-            #Exit the program
-            #退出程序
+            # Exit the program
+            # 退出程序
             elif choice == "0":
 
                 print("Exiting program.")
                 break
 
-            #Handle invalid menu options
-            #处理无效菜单选项
+            # Handle invalid menu options
+            # 处理无效菜单选项
             else:
                 print("Error: Invalid menu option.")
 
@@ -396,7 +396,7 @@ def main() -> None:
             break
 
 
-#Application entry point
-#程序入口
+# Application entry point
+# 程序入口
 if __name__ == "__main__":
     main()
