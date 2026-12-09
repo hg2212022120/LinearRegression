@@ -20,7 +20,7 @@ The project implements the training algorithm directly using matrix operations, 
 
 ## Graphical Interface
 
-![Tkinter interface after training and prediction](docs/images/tkinter-demo.png)
+![Tkinter interface after training and prediction](tkinter-demo.png)
 
 *Actual application screenshot captured in a virtual Linux display environment. Appearance may differ on Windows.*
 
